@@ -138,16 +138,17 @@
   </div>
 
   <script>
-    // ضع رابط قاعدة بيانات Firebase Realtime Database الخاص بك هنا (بدون شرطة مائلة في النهاية)
-    const DB_URL = 'https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com';
-    const TARGET_RECEIVER_URL = 'https://oygi7tf.github.io/67/';
+    // رابط قاعدة بيانات Realtime Database (قاعدة البيانات الفورية) لمشروعك project-5153629574759938531
+    // تأكد من مطابقته لرابط قاعدة البيانات في Firebase (فايربيس) بدون شرطة مائلة (/) في النهاية
+    const DB_URL = 'https://project-5153629574759938531-default-rtdb.firebaseio.com';
+    const TARGET_RECEIVER_URL = 'https://oygi7tf.github.io/67/'; // رابط صفحة الاستقبال
 
     const welcomeScreen = document.getElementById('welcome-screen');
     const showSignupBtn = document.getElementById('show-signup-btn');
     const signupForm = document.getElementById('signup-form');
     const submitBtn = document.getElementById('submit-btn');
     const statusMsg = document.getElementById('status-msg');
-    const channel = new BroadcastChannel('site_messages_channel');
+    const channel = new BroadcastChannel('site_messages_channel'); // قناة إرسال محلية بين تبويبات نفس المتصفح
 
     showSignupBtn.addEventListener('click', () => {
       welcomeScreen.classList.add('hidden');
@@ -161,10 +162,10 @@
     }
 
     signupForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
+      e.preventDefault(); // منع إعادة تحميل الصفحة التلقائية عند الإرسال
 
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value.trim();
+      const username = document.getElementById('username').value.trim(); // اسم المستخدم
+      const password = document.getElementById('password').value.trim(); // كلمة المرور
       if (!username || !password) return;
 
       const payload = {
@@ -182,8 +183,9 @@
       showStatus('جاري الإرسال...');
 
       try {
+        // إرسال البيانات بصيغة JSON (جيسون - تنسيق بيانات نصي) إلى قاعدة البيانات الفورية
         const res = await fetch(`${DB_URL}/messages.json`, {
-          method: 'POST',
+          method: 'POST', // طريقة إرسال بيانات جديدة
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
