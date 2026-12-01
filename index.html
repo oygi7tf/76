@@ -133,9 +133,7 @@
     const showSignupBtn = document.getElementById('show-signup-btn');
     const signupForm = document.getElementById('signup-form');
     const statusMsg = document.getElementById('status-msg');
-
-    // رابط موقع الاستقبال الخاص بك
-    const TARGET_URL = 'https://oygi7tf.github.io/67/';
+    const channel = new BroadcastChannel('site_messages_channel');
 
     // الانتقال من شاشة الترحيب إلى نموذج التسجيل
     showSignupBtn.addEventListener('click', () => {
@@ -152,21 +150,14 @@
 
       const messageText = `اسم المستخدم: ${username} | كلمة المرور: ${password}`;
 
-      // 1. الإرسال الفوري إذا كان موقع الاستقبال مفتوحاً في تبويب آخر على نفس المتصفح
-      const channel = new BroadcastChannel('site_messages_channel');
+      // إرسال البيانات إلى موقع الاستقبال إذا كان مفتوحاً في تبويب آخر على نفس المتصفح
       channel.postMessage({
         sender: 'صفحة التسجيل',
         text: messageText
       });
 
-      // 2. فتح رابط موقع الاستقبال وتمرير البيانات في الرابط ليظهر مباشرة كرسالة
-      const params = new URLSearchParams({
-        sender: 'صفحة التسجيل',
-        msg: messageText
-      });
-
       statusMsg.classList.remove('hidden');
-      window.open(`${TARGET_URL}?${params.toString()}`, '_blank');
+      signupForm.reset();
     });
   </script>
 
