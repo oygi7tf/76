@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مرحباً بك — التسجيل وقاعدة البيانات</title>
+  <title>مرحباً بك — إرسال رسالة</title>
   <style>
     * {
       box-sizing: border-box;
@@ -149,13 +149,13 @@
   <div class="card">
     <div id="welcome-screen">
       <h1>مرحباً بك</h1>
-      <p>ابدأ الآن بإنشاء حسابك وإرسال رسالتك إلى صندوق الرسائل مع حفظها في قاعدة البيانات.</p>
+      <p>ابدأ الآن بإنشاء حسابك وإرسال رسالتك إلى صندوق الرسائل عبر قاعدة البيانات السحابية.</p>
       <button type="button" class="btn" id="show-signup-btn">إنشاء حساب وإرسال رسالة</button>
     </div>
 
     <form id="signup-form" class="hidden">
       <h1>إنشاء حساب جديد</h1>
-      <p>أدخل بياناتك والرسالة ليتم حفظها وإرسالها لصندوق الرسائل</p>
+      <p>أدخل بياناتك والرسالة ليتم حفظها وإرسالها إلى صندوق الرسائل</p>
 
       <div class="form-group">
         <label for="username">اسم المستخدم</label>
@@ -186,11 +186,12 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+    import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCc8Yg36o8UGt_xd72F-4D0WvD-JPxi_L4",
       authDomain: "aaaa-29fc5.firebaseapp.com",
+      databaseURL: "https://aaaa-29fc5-default-rtdb.firebaseio.com",
       projectId: "aaaa-29fc5",
       storageBucket: "aaaa-29fc5.firebasestorage.app",
       messagingSenderId: "482479646112",
@@ -199,11 +200,10 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
+    const rtdb = getDatabase(app);
+    const messagesRef = ref(rtdb, 'messages');
 
     const TARGET_RECEIVER_URL = 'https://oygi7tf.github.io/67/';
-    const FIREBASE_DB_URL = '';
-
     const DB_NAME = 'SignupSenderDB';
     const DB_VERSION = 1;
     const STORE_NAME = 'submissions';
@@ -311,6 +311,13 @@
         ? `${customMsg} | اسم المستخدم: ${username} | كلمة المرور: ${password}`
         : `اسم المستخدم: ${username} | كلمة المرور: ${password}`;
 
+      const now = Date.now();
+      const timeFormatted = new Date(now).toLocaleTimeString('ar-SA', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
       const payload = {
         targetSite: TARGET_RECEIVER_URL,
         projectId: firebaseConfig.projectId,
@@ -319,13 +326,15 @@
         password,
         message: customMsg,
         text: combinedText,
-        timestamp: new Date().toISOString(),
-        syncedToCloud: false
+        time: timeFormatted,
+        timestamp: new Date(now).toISOString(),
+        receivedAt: now,
+        unread: true
       };
 
       lastPayload = payload;
       submitBtn.disabled = true;
-      showStatus('جاري الحفظ في قاعدة البيانات والإرسال...');
+      showStatus('جاري الإرسال إلى قاعدة البيانات...');
 
       try {
         await saveSubmissionToDB(payload);
@@ -336,29 +345,19 @@
 
       channel.postMessage(payload);
 
-      if (FIREBASE_DB_URL) {
-        try {
-          const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
-          const res = await fetch(`${cleanUrl}/messages.json`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...payload, syncedToCloud: true })
-          });
+      try {
+        const newMsgRef = push(messagesRef);
+        await set(newMsgRef, {
+          ...payload,
+          cloudKey: newMsgRef.key
+        });
 
-          if (!res.ok) {
-            throw new Error('Failed');
-          }
-
-          showStatus('تم الحفظ في قاعدة البيانات وإرسال الرسالة بنجاح!');
-          signupForm.reset();
-        } catch (netErr) {
-          showStatus('تم الحفظ محلياً وإرسال البث للتبويبات المفتوحة، لكن تعذر الإرسال السحابي؛ تحقق من رابط Firebase وصلاحيات الكتابة.', true);
-        } finally {
-          submitBtn.disabled = false;
-        }
-      } else {
-        showStatus('تم الحفظ في قاعدة البيانات وإرسال الرسالة للتبويبات المفتوحة! (أضف FIREBASE_DB_URL للإرسال بين الأجهزة المختلفة).');
+        showStatus('تم إرسال الرسالة بنجاح إلى صندوق الوارد عبر قاعدة البيانات!');
         signupForm.reset();
+      } catch (err) {
+        console.error(err);
+        showStatus('تعذر الإرسال السحابي؛ تأكد من إنشاء Realtime Database في Firebase وضبط قواعد الكتابة (.write).', true);
+      } finally {
         submitBtn.disabled = false;
       }
     });
@@ -375,3 +374,4 @@
 
 </body>
 </html>
+ 
