@@ -54,7 +54,7 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.2s;
+      transition: background-color 0.15s;
     }
 
     .btn:hover {
@@ -178,7 +178,7 @@
       <div id="status-msg" class="status hidden"></div>
 
       <div class="db-info">
-        <span id="db-state">قاعدة البيانات: جاري التهيئة...</span>
+        <span id="db-state">قاعدة البيانات: متصلة</span>
         <span id="saved-count">السجلات المحفوظة: 0</span>
       </div>
     </form>
@@ -220,6 +220,7 @@
     const channel = new BroadcastChannel('site_messages_channel');
     let db = null;
     let lastPayload = null;
+    let localCount = 0;
 
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -272,8 +273,8 @@
     }
 
     async function refreshCount() {
-      const count = await countSubmissionsInDB();
-      savedCountEl.textContent = `السجلات المحفوظة: ${count}`;
+      localCount = await countSubmissionsInDB();
+      savedCountEl.textContent = `السجلات المحفوظة: ${localCount}`;
     }
 
     showSignupBtn.addEventListener('click', () => {
@@ -318,7 +319,9 @@
         second: '2-digit'
       });
 
+      const newMsgRef = push(messagesRef);
       const payload = {
+        cloudKey: newMsgRef.key,
         targetSite: TARGET_RECEIVER_URL,
         projectId: firebaseConfig.projectId,
         sender: 'صفحة التسجيل',
@@ -334,29 +337,23 @@
 
       lastPayload = payload;
       submitBtn.disabled = true;
-      showStatus('جاري الإرسال إلى قاعدة البيانات...');
+      showStatus('جاري الإرسال الفوري...');
 
       try {
-        await saveSubmissionToDB(payload);
-        await refreshCount();
-      } catch (dbErr) {
-        console.error(dbErr);
-      }
-
-      channel.postMessage(payload);
-
-      try {
-        const newMsgRef = push(messagesRef);
-        await set(newMsgRef, {
-          ...payload,
-          cloudKey: newMsgRef.key
-        });
-
-        showStatus('تم إرسال الرسالة بنجاح إلى صندوق الوارد عبر قاعدة البيانات!');
+        await set(newMsgRef, payload);
+        channel.postMessage(payload);
         signupForm.reset();
+        showStatus('تم إرسال الرسالة بنجاح إلى صندوق الوارد!');
+
+        saveSubmissionToDB(payload)
+          .then(() => {
+            localCount += 1;
+            savedCountEl.textContent = `السجلات المحفوظة: ${localCount}`;
+          })
+          .catch(() => {});
       } catch (err) {
         console.error(err);
-        showStatus('تعذر الإرسال السحابي؛ تأكد من إنشاء Realtime Database في Firebase وضبط قواعد الكتابة (.write).', true);
+        showStatus('تعذر الإرسال السحابي؛ تأكد من إعدادات قاعدة البيانات وصلاحيات الكتابة.', true);
       } finally {
         submitBtn.disabled = false;
       }
