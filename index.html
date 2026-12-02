@@ -147,14 +147,12 @@
 <body>
 
   <div class="card">
-    <!-- شاشة الترحيب -->
     <div id="welcome-screen">
       <h1>مرحباً بك</h1>
       <p>ابدأ الآن بإنشاء حسابك وإرسال رسالتك إلى صندوق الرسائل مع حفظها في قاعدة البيانات.</p>
       <button type="button" class="btn" id="show-signup-btn">إنشاء حساب وإرسال رسالة</button>
     </div>
 
-    <!-- نموذج إنشاء الحساب والرسالة -->
     <form id="signup-form" class="hidden">
       <h1>إنشاء حساب جديد</h1>
       <p>أدخل بياناتك والرسالة ليتم حفظها وإرسالها لصندوق الرسائل</p>
@@ -186,10 +184,24 @@
     </form>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCc8Yg36o8UGt_xd72F-4D0WvD-JPxi_L4",
+      authDomain: "aaaa-29fc5.firebaseapp.com",
+      projectId: "aaaa-29fc5",
+      storageBucket: "aaaa-29fc5.firebasestorage.app",
+      messagingSenderId: "482479646112",
+      appId: "1:482479646112:web:443fde8332fbc3216fb0c5",
+      measurementId: "G-HMF56191RH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+
     const TARGET_RECEIVER_URL = 'https://oygi7tf.github.io/67/';
-    // اختياري: ضع رابط قاعدة بيانات Firebase Realtime Database هنا للإرسال عبر الإنترنت بين الأجهزة
-    // مثال: 'https://your-project-id-default-rtdb.firebaseio.com'
     const FIREBASE_DB_URL = '';
 
     const DB_NAME = 'SignupSenderDB';
@@ -209,9 +221,6 @@
     let db = null;
     let lastPayload = null;
 
-    // ==========================================
-    // 1. قاعدة البيانات المحلية (IndexedDB)
-    // ==========================================
     function openDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -267,9 +276,6 @@
       savedCountEl.textContent = `السجلات المحفوظة: ${count}`;
     }
 
-    // ==========================================
-    // 2. واجهة المستخدم والإرسال
-    // ==========================================
     showSignupBtn.addEventListener('click', () => {
       welcomeScreen.classList.add('hidden');
       signupForm.classList.remove('hidden');
@@ -307,6 +313,7 @@
 
       const payload = {
         targetSite: TARGET_RECEIVER_URL,
+        projectId: firebaseConfig.projectId,
         sender: 'صفحة التسجيل',
         username,
         password,
@@ -320,18 +327,15 @@
       submitBtn.disabled = true;
       showStatus('جاري الحفظ في قاعدة البيانات والإرسال...');
 
-      // 1) حفظ محلي في IndexedDB
       try {
         await saveSubmissionToDB(payload);
         await refreshCount();
       } catch (dbErr) {
-        console.error('خطأ في قاعدة البيانات المحلية:', dbErr);
+        console.error(dbErr);
       }
 
-      // 2) إرسال فوري إلى تبويبات صندوق الرسائل المفتوحة على نفس الجهاز
       channel.postMessage(payload);
 
-      // 3) إرسال إلى قاعدة بيانات سحابية (إن تم ضبط FIREBASE_DB_URL)
       if (FIREBASE_DB_URL) {
         try {
           const cleanUrl = FIREBASE_DB_URL.replace(/\/+$/, '');
@@ -342,7 +346,7 @@
           });
 
           if (!res.ok) {
-            throw new Error('فشل الإرسال إلى قاعدة البيانات السحابية');
+            throw new Error('Failed');
           }
 
           showStatus('تم الحفظ في قاعدة البيانات وإرسال الرسالة بنجاح!');
