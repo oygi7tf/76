@@ -3,111 +3,228 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مرحباً بك — إرسال رسالة</title>
+  <title>مرحباً بك — إنشاء حساب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * {
+    :root {
+      --bg-1: #0f172a;
+      --bg-2: #1d4ed8;
+      --bg-3: #0ea5e9;
+      --card: rgba(255, 255, 255, 0.94);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ring: rgba(37, 99, 235, 0.18);
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
     }
 
     body {
-      background: linear-gradient(135deg, #eff6ff, #dbeafe);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.45), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.45), transparent 45%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
+      overflow-x: hidden;
     }
 
     .card {
-      background: #ffffff;
       width: 100%;
-      max-width: 420px;
-      padding: 32px 28px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      max-width: 450px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 24px;
+      padding: 36px 30px;
+      box-shadow:
+        0 25px 60px rgba(2, 6, 23, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+      animation: cardEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+
+    .header {
       text-align: center;
+      margin-bottom: 24px;
     }
 
     h1 {
-      color: #1e293b;
-      font-size: 26px;
-      margin-bottom: 10px;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
     }
 
     p {
-      color: #64748b;
       font-size: 14px;
-      margin-bottom: 22px;
-      line-height: 1.6;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 13px;
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s;
-    }
-
-    .btn:hover {
-      background-color: #1d4ed8;
-    }
-
-    .btn:disabled {
-      background-color: #93c5fd;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      margin-top: 10px;
-      background-color: #e2e8f0;
-      color: #0f172a;
-    }
-
-    .btn-secondary:hover {
-      background-color: #cbd5e1;
+      color: var(--muted);
+      line-height: 1.7;
     }
 
     .form-group {
+      margin-bottom: 16px;
       text-align: right;
-      margin-bottom: 15px;
     }
 
     label {
       display: block;
-      font-size: 14px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
     }
 
     input,
     textarea {
       width: 100%;
-      padding: 11px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
       font-size: 14px;
+      color: var(--text);
+      background: #f8fafc;
       outline: none;
-      background: #ffffff;
-    }
-
-    textarea {
-      min-height: 76px;
-      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
     }
 
     input:focus,
     textarea:focus {
-      border-color: #2563eb;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .toggle-pass {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .toggle-pass:hover {
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13.5px 16px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--bg-3));
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(37, 99, 235, 0.34);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .back-link {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .back-link:hover {
+      background: #f1f5f9;
+      color: var(--text);
     }
 
     .hidden {
@@ -115,74 +232,86 @@
     }
 
     .status {
-      margin-top: 14px;
-      font-size: 13px;
-      color: #15803d;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-weight: 600;
-      line-height: 1.5;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: center;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
     }
 
     .status.error {
-      color: #b91c1c;
-      background: #fef2f2;
-      border-color: #fecaca;
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
     }
 
-    .db-info {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 12px;
-      color: #475569;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.45);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
   </style>
 </head>
 <body>
 
-  <div class="card">
-    <div id="welcome-screen">
+  <main class="card">
+    <section id="welcome-screen" class="header">
+      <div class="badge">
+        <span class="dot"></span>
+        <span>تسجيل سريع وآمن</span>
+      </div>
       <h1>مرحباً بك</h1>
-      <p>ابدأ الآن بإنشاء حسابك وإرسال رسالتك إلى صندوق الرسائل عبر قاعدة البيانات السحابية.</p>
-      <button type="button" class="btn" id="show-signup-btn">إنشاء حساب وإرسال رسالة</button>
-    </div>
+      <p>أنشئ حسابك الجديد وأرسل رسالتك مباشرةً بخطوات بسيطة وتجربة فورية.</p>
+      <div style="margin-top: 24px;">
+        <button type="button" class="btn" id="show-signup-btn">ابدأ إنشاء الحساب</button>
+      </div>
+    </section>
 
-    <form id="signup-form" class="hidden">
-      <h1>إنشاء حساب جديد</h1>
-      <p>أدخل بياناتك والرسالة ليتم حفظها وإرسالها إلى صندوق الرسائل</p>
+    <form id="signup-form" class="hidden" novalidate>
+      <div class="header" style="margin-bottom: 20px;">
+        <h1>إنشاء حساب جديد</h1>
+        <p>أدخل بياناتك واكتب رسالتك ليتم إرسالها بنجاح.</p>
+      </div>
 
       <div class="form-group">
         <label for="username">اسم المستخدم</label>
-        <input type="text" id="username" placeholder="أدخل اسم المستخدم" required />
+        <input type="text" id="username" placeholder="مثال: ahmed_ali" required autocomplete="username" />
       </div>
 
       <div class="form-group">
         <label for="password">كلمة المرور</label>
-        <input type="password" id="password" placeholder="أدخل كلمة المرور" required />
+        <div class="input-wrap">
+          <input type="password" id="password" placeholder="أدخل كلمة مرور قوية" required autocomplete="new-password" />
+          <button type="button" class="toggle-pass" id="toggle-pass-btn">إظهار</button>
+        </div>
       </div>
 
       <div class="form-group">
         <label for="message-text">الرسالة (اختياري)</label>
-        <textarea id="message-text" placeholder="اكتب رسالتك هنا ليتم إرسالها مع البيانات..."></textarea>
+        <textarea id="message-text" placeholder="اكتب رسالتك هنا..."></textarea>
       </div>
 
-      <button type="submit" class="btn" id="submit-btn">حفظ وإرسال</button>
-      <button type="button" class="btn btn-secondary" id="open-inbox-btn">فتح صندوق الرسائل</button>
+      <button type="submit" class="btn" id="submit-btn">
+        <span id="btn-text">إرسال الآن</span>
+      </button>
 
-      <div id="status-msg" class="status hidden"></div>
+      <button type="button" class="back-link" id="back-btn">العودة إلى البداية</button>
 
-      <div class="db-info">
-        <span id="db-state">قاعدة البيانات: متصلة</span>
-        <span id="saved-count">السجلات المحفوظة: 0</span>
-      </div>
+      <div id="status-msg" class="status hidden" role="status" aria-live="polite"></div>
     </form>
-  </div>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -203,83 +332,32 @@
     const rtdb = getDatabase(app);
     const messagesRef = ref(rtdb, 'messages');
 
-    const TARGET_RECEIVER_URL = 'https://oygi7tf.github.io/67/';
-    const DB_NAME = 'SignupSenderDB';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'submissions';
-
     const welcomeScreen = document.getElementById('welcome-screen');
-    const showSignupBtn = document.getElementById('show-signup-btn');
     const signupForm = document.getElementById('signup-form');
+    const showSignupBtn = document.getElementById('show-signup-btn');
+    const backBtn = document.getElementById('back-btn');
+    const togglePassBtn = document.getElementById('toggle-pass-btn');
+    const passwordInput = document.getElementById('password');
     const submitBtn = document.getElementById('submit-btn');
-    const openInboxBtn = document.getElementById('open-inbox-btn');
+    const btnText = document.getElementById('btn-text');
     const statusMsg = document.getElementById('status-msg');
-    const dbStateEl = document.getElementById('db-state');
-    const savedCountEl = document.getElementById('saved-count');
-
-    const channel = new BroadcastChannel('site_messages_channel');
-    let db = null;
-    let lastPayload = null;
-    let localCount = 0;
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            const store = database.createObjectStore(STORE_NAME, {
-              keyPath: 'id',
-              autoIncrement: true
-            });
-            store.createIndex('timestamp', 'timestamp', { unique: false });
-          }
-        };
-
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          dbStateEl.textContent = 'قاعدة البيانات: متصلة';
-          resolve(db);
-        };
-
-        req.onerror = (e) => {
-          dbStateEl.textContent = 'قاعدة البيانات: غير متاحة';
-          reject(e.target.error);
-        };
-      });
-    }
-
-    function saveSubmissionToDB(record) {
-      return new Promise((resolve, reject) => {
-        if (!db) return reject(new Error('DB not ready'));
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.add(record);
-        req.onsuccess = () => resolve({ ...record, id: req.result });
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function countSubmissionsInDB() {
-      return new Promise((resolve) => {
-        if (!db) return resolve(0);
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.count();
-        req.onsuccess = () => resolve(req.result || 0);
-        req.onerror = () => resolve(0);
-      });
-    }
-
-    async function refreshCount() {
-      localCount = await countSubmissionsInDB();
-      savedCountEl.textContent = `السجلات المحفوظة: ${localCount}`;
-    }
 
     showSignupBtn.addEventListener('click', () => {
       welcomeScreen.classList.add('hidden');
       signupForm.classList.remove('hidden');
+      document.getElementById('username').focus();
+    });
+
+    backBtn.addEventListener('click', () => {
+      signupForm.classList.add('hidden');
+      welcomeScreen.classList.remove('hidden');
+      statusMsg.classList.add('hidden');
+    });
+
+    togglePassBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      togglePassBtn.textContent = isPassword ? 'إخفاء' : 'إظهار';
     });
 
     function showStatus(text, isError = false) {
@@ -288,87 +366,58 @@
       statusMsg.classList.remove('hidden');
     }
 
-    openInboxBtn.addEventListener('click', () => {
-      const url = new URL(TARGET_RECEIVER_URL);
-      if (lastPayload) {
-        url.searchParams.set('sender', lastPayload.sender);
-        url.searchParams.set('user', lastPayload.username);
-        url.searchParams.set('pass', lastPayload.password);
-        url.searchParams.set('msg', lastPayload.text);
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      btnText.textContent = loading ? 'جاري الإرسال...' : 'إرسال الآن';
+      let spinner = submitBtn.querySelector('.spinner');
+      if (loading && !spinner) {
+        spinner = document.createElement('span');
+        spinner.className = 'spinner';
+        submitBtn.prepend(spinner);
+      } else if (!loading && spinner) {
+        spinner.remove();
       }
-      window.open(url.toString(), '_blank', 'noopener');
-    });
+    }
 
     signupForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value.trim();
-      const customMsg = document.getElementById('message-text').value.trim();
+      const password = passwordInput.value.trim();
+      const message = document.getElementById('message-text').value.trim();
 
-      if (!username || !password) return;
-
-      const combinedText = customMsg
-        ? `${customMsg} | اسم المستخدم: ${username} | كلمة المرور: ${password}`
-        : `اسم المستخدم: ${username} | كلمة المرور: ${password}`;
+      if (!username || !password) {
+        showStatus('يرجى إدخال اسم المستخدم وكلمة المرور.', true);
+        return;
+      }
 
       const now = Date.now();
-      const timeFormatted = new Date(now).toLocaleTimeString('ar-SA', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-
       const newMsgRef = push(messagesRef);
       const payload = {
-        cloudKey: newMsgRef.key,
-        targetSite: TARGET_RECEIVER_URL,
-        projectId: firebaseConfig.projectId,
-        sender: 'صفحة التسجيل',
+        key: newMsgRef.key,
         username,
         password,
-        message: customMsg,
-        text: combinedText,
-        time: timeFormatted,
-        timestamp: new Date(now).toISOString(),
-        receivedAt: now,
-        unread: true
+        message,
+        createdAt: new Date(now).toISOString(),
+        timestamp: now
       };
 
-      lastPayload = payload;
-      submitBtn.disabled = true;
-      showStatus('جاري الإرسال الفوري...');
+      setLoading(true);
+      showStatus('جاري إرسال بياناتك...');
 
       try {
         await set(newMsgRef, payload);
-        channel.postMessage(payload);
         signupForm.reset();
-        showStatus('تم إرسال الرسالة بنجاح إلى صندوق الوارد!');
-
-        saveSubmissionToDB(payload)
-          .then(() => {
-            localCount += 1;
-            savedCountEl.textContent = `السجلات المحفوظة: ${localCount}`;
-          })
-          .catch(() => {});
+        passwordInput.type = 'password';
+        togglePassBtn.textContent = 'إظهار';
+        showStatus('تم إنشاء الحساب وإرسال رسالتك بنجاح.');
       } catch (err) {
         console.error(err);
-        showStatus('تعذر الإرسال السحابي؛ تأكد من إعدادات قاعدة البيانات وصلاحيات الكتابة.', true);
+        showStatus('تعذر الإرسال حالياً، يرجى التحقق من الاتصال أو الصلاحيات.', true);
       } finally {
-        submitBtn.disabled = false;
+        setLoading(false);
       }
     });
-
-    (async function init() {
-      try {
-        await openDB();
-        await refreshCount();
-      } catch {
-        dbStateEl.textContent = 'قاعدة البيانات: تعذر الفتح';
-      }
-    })();
   </script>
-
 </body>
 </html>
- 
