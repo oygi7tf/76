@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مرحباً بك — إنشاء حساب</title>
+
+  <!-- إعدادات تطبيق الويب التقدمي (PWA) -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -208,6 +214,25 @@
       box-shadow: none;
     }
 
+    .btn-install {
+      margin-top: 12px;
+      width: 100%;
+      padding: 11px 16px;
+      border: 1.5px solid var(--primary);
+      border-radius: 13px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .btn-install:hover {
+      background: #dbeafe;
+      transform: translateY(-1px);
+    }
+
     .back-link {
       margin-top: 12px;
       width: 100%;
@@ -228,7 +253,7 @@
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
 
     .status {
@@ -276,6 +301,7 @@
       <p>أنشئ حسابك الجديد وأرسل رسالتك مباشرةً بخطوات بسيطة وتجربة فورية.</p>
       <div style="margin-top: 24px;">
         <button type="button" class="btn" id="show-signup-btn">ابدأ إنشاء الحساب</button>
+        <button type="button" class="btn-install hidden" id="install-app-btn">⬇ تنزيل التطبيق على جهازك</button>
       </div>
     </section>
 
@@ -417,6 +443,34 @@
       } finally {
         setLoading(false);
       }
+    });
+  </script>
+
+  <!-- سكريبت تفعيل التثبيت وتسجيل Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-app-btn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.classList.add('hidden');
+      }
+      deferredPrompt = null;
     });
   </script>
 </body>
